@@ -261,7 +261,7 @@ import {firebaseConfig} from './config.js';
 {
 const CATS=[{k:'courses',n:'Courses',c:'#2f5bff'},{k:'restos',n:'Restos',c:'#ff8a1f'},{k:'sorties',n:'Sorties',c:'#a05cff'},{k:'transport',n:'Transport',c:'#00b8a9'},{k:'loyer',n:'Loyer',c:'#6b76a8'},{k:'shopping',n:'Shopping',c:'#ff4f9a'},{k:'abos',n:'Abonnements',c:'#e0b000'},{k:'sante',n:'Santé',c:'#2fbf5b'},{k:'autre',n:'Autre',c:'#9aa6c8'}];
 const FOOD=['courses','restos'],NOTREST=['courses','restos','loyer'];
-const INC=[{k:'salaire',n:'Paie part-time',acct:'dbs'},{k:'proches',n:'Proches',acct:'rev'},{k:'bourse',n:'Bourse',acct:'rev'},{k:'autrer',n:'Autre',acct:'rev'}];
+const INC=[{k:'salaire',n:'Paie part-time',acct:'dbs'},{k:'proches',n:'Proches (hors bilan)',acct:'rev'},{k:'bourse',n:'Bourse',acct:'rev'},{k:'autrer',n:'Autre',acct:'rev'}];
 const ACCT={dbs:'DBS',rev:'Revolut'};
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const $=id=>document.getElementById(id);
@@ -317,13 +317,13 @@ function interest(upTo){const st=S.settings,a=Date.parse(st.revAt+'T00:00:00'),b
 const fmtE=n=>(n<0?'−':'')+'€ '+Math.abs(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function balAt(L,ym){let b={dbs:+S.settings.startDbs||0,rev:+S.settings.revEur||0};for(const k of Object.keys(L.endOf).sort())if(k<=ym)b=L.endOf[k];return b}
 function stats(ym){
-  const tx=S.months[ym]||[];const by={};let spent=0,inc=0,dip=0,dbsIn=0,dbsOut=0;const incBy={};
+  const tx=S.months[ym]||[];const by={};let spent=0,inc=0,gift=0,dip=0,dbsIn=0,dbsOut=0;const incBy={};
   for(const t of tx){
     if(t.t==='dep'){spent+=t.a;by[t.cat]=(by[t.cat]||0)+t.a;if(t.acct==='rev'&&t.cat!=='loyer'&&!t.auto)dip+=t.a;if(t.acct==='dbs')dbsOut+=t.a}
-    else if(t.t==='rev'){inc+=t.a;incBy[t.src]=(incBy[t.src]||0)+t.a;if(t.acct==='dbs')dbsIn+=t.a}
+    else if(t.t==='rev'){if(t.src==='proches')gift+=t.a;else{inc+=t.a;incBy[t.src]=(incBy[t.src]||0)+t.a}if(t.acct==='dbs')dbsIn+=t.a}
     else if(t.acct==='rev'){dip+=t.a;dbsIn+=t.a}else dbsOut+=t.a;
   }
-  return{tx,by,spent,inc,dip,dbsIn,dbsOut,incBy};
+  return{tx,by,spent,inc,gift,dip,dbsIn,dbsOut,incBy};
 }
 
 /* ---------- rendu ---------- */
@@ -346,7 +346,7 @@ function render(){
   const days=cur===nowYm?new Date().getDate():new Date(+cur.slice(0,4),+cur.slice(5),0).getDate();
   $('avgday').textContent=cur>nowYm?'mois pas encore commencé':`soit ${fmt(st.spent/days)} par jour en moyenne`;
   $('inc').textContent=fmt(st.inc);
-  $('incdet').textContent=Object.keys(st.incBy).length?Object.entries(st.incBy).map(([k,v])=>incOf(k).n+' '+short(v)).join(' · '):'rien reçu pour l\'instant';
+  $('incdet').textContent=(Object.keys(st.incBy).length?Object.entries(st.incBy).map(([k,v])=>incOf(k).n+' '+short(v)).join(' · '):'rien reçu pour l\'instant')+(st.gift?` · + ${fmt(st.gift)} des proches, hors bilan`:'');
   $('dip').textContent=fmt(st.dip);
   $('pay').textContent=payText();
   renderList(L,st);renderBilan(st);renderCats(st);renderCompare();

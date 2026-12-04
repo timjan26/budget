@@ -1,5 +1,5 @@
 // Garde l'appli disponible hors ligne. Change VERSION à chaque mise à jour des fichiers.
-const VERSION = 'budget-v1';
+const VERSION = 'budget-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const LIBS = [FB + 'firebase-app.js', FB + 'firebase-auth.js', FB + 'firebase-firestore.js'];
